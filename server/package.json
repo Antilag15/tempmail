@@ -1,0 +1,27 @@
+{
+  "name": "tempmail-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch --env-file-if-exists=../.env src/index.js",
+    "send-test": "node scripts/send-test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "helmet": "^8.1.0",
+    "ioredis": "^5.7.0",
+    "mailparser": "^3.7.4",
+    "smtp-server": "^3.14.0",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "nodemailer": "^7.0.6"
+  }
+}

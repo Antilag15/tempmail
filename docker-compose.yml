@@ -1,0 +1,48 @@
+services:
+  redis:
+    image: redis:7-alpine
+    # In-memory only: no RDB/AOF so expired mail never lingers on disk.
+    # volatile-ttl evicts the soonest-to-expire keys first if memory fills up.
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-ttl"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  server:
+    build: ./server
+    env_file: .env
+    environment:
+      REDIS_URL: redis://redis:6379
+      HTTP_PORT: 3000
+      SMTP_PORT: 2525
+      TRUST_PROXY: 1
+    ports:
+      - "25:2525" # public SMTP (receive-only)
+    # Optional STARTTLS: mount certs and set SMTP_TLS_KEY / SMTP_TLS_CERT in .env
+    # volumes:
+    #   - /etc/letsencrypt:/certs:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build: ./client
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - server
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:
